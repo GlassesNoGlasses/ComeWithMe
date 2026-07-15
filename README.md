@@ -1,73 +1,48 @@
 # "Come With Me..."
 
-Come with me to build foundational system design components in Python! Each section contains an analogy of the component's use-case, as well as details of the implementation. 
+##### A New Grad's System Design Journey
 
-Feel free to add/use/revamp!
+#### What is this: 
+The more you code, the less you **code**. At some point, coding becomes a design problem instead of lines and files, and there is not better example than *system design*.
+
+Scaling, fault-tolerance, traffic requests, compute optimizations, storage, read/writes. The code is easy when you have the plan. This repo documents my journey into system design, the components used, as well as the thought process.
+
+Feel free to use/fork.
 
 ---
 
 ## Components
-1. [message_queue](#-message-queue)
+1. [Message Queue](#-message-queue)
+2. [Rate Limiter](#-rate-limiter)
 
 ### 📬 Message Queue
 > `MessageQueue/*`
 
-### An Apple Analogy 🍎
+#### An Apple Analogy 🍎
 Suppose you own a successful apple farm company. You have many farms that produce apples, and many clients that want to buy apples. However, as your company gets more successful, keeping track of orders and relations between farms and clients becomes more challenging.
 
-The farmers ony care about farming apples, nothing more and nothing less. Clients only care about the apple supply and not the farms. Furthermore, some clients are picky and may want a certain type of apple; some clients may be a higher priority. 
+The farmers ony care about farming apples. Clients only care about the apple supply and not the farms. Furthermore, some clients are picky and may want a certain type of apple; some clients may be a higher priority. 
 
 What if we had a middleman, taking apples from farms and distributing them to clients without constant 2-way communication between farmers and clients? Then we would have a message queue!
 
-**Key design features:**
-- Abstract base classes for `Producer`, `Consumer`, `MQueue`, and `RecordManager` — swap implementations without changing interfaces
-- Heap-based scheduling by `scheduled_at` with sequence tiebreaking
-- Automatic retry up to `max_retries`; failed messages are moved to a dead letter queue
-- Self-rescheduling TTL checker thread that `ack`s completed and `nack`s failed or expired in-flight messages
-- Round-robin fan-out across available consumers
-
 ---
 
-## Structure
+### 🚦 Rate Limiter
+> `RateLimiter/*`
 
-```
-ComeWithMe/
-│
-├── message_queue/
-│   ├── message.py       # Message dataclasses, DeliveryStatus, RecordManager
-│   ├── consumer.py      # Abstract Consumer + SimpleConsumer
-│   ├── producer.py      # Abstract Producer + SimpleProducer
-│   ├── mqueue.py        # BaseQueue, abstract MQueue + SimpleMQueue
-│   └── example.py       # Runnable demo with producers, dispatcher, and reporter
-│
-└── README.md
-```
+#### A Nightclub Analogy 🚪
 
----
+Suppose you run the hottest club in town. Everyone wants in, all at once — but the club only holds so many people, and the fire marshal is watching. So you hire a bouncer.
 
-## Running the Message Queue Example
+Different bouncers work different doors. One hands out wristbands from a jar that refills at a steady drip — no wristband, no entry (token bucket). One keeps a strict appointment book and knows, to the second, when the next guest is "on schedule" (GCRA). One lets 100 people in per hour and flips the counter to zero on the hour, every hour (fixed window). And the most meticulous one keeps a clipboard of exactly who entered in the last 60 minutes, crossing names off as they age out (sliding window).
 
-```bash
-cd MessageQueue
-python example.py
-```
-
-Spins up 2 producers, 3 consumers, a dispatcher, and a status reporter. Runs for 60 seconds by default — adjust the constants at the top of `main()`.
-
-**Requirements:** Python 3.10+ 
+Same job — protect the club — four different door policies. That's a rate limiter.
 
 ---
 
 ## Coming Soon
 
 - [ ] Load Balancer
-- [ ] Rate Limiter
 - [ ] Cache
 - [ ] Write-Ahead Log
 - [ ] Distributed Lock
-
----
-
-## Why "Come With Me"?
-
-Because the point isn't to hand you the answer — it's to take you through the process of building it. The bugs, the reviews, the rewrites. Come with me.
